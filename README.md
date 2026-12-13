@@ -60,7 +60,6 @@ Developer → git push → GitHub → Webhook → Jenkins (EC2)
 
 - **Jenkins couldn't find the branch:** the job defaulted to `master` while the repo used `main`. Fixed the Branch Specifier.
 - **Docker permission denied in Jenkins:** added the `jenkins` user to the `docker` group and restarted Jenkins.
-- **Wrong files pushed:** Git was initialized in the home directory. Recreated the repo and pushed from the project folder.
 
 ## Future improvements
 
@@ -68,3 +67,33 @@ Developer → git push → GitHub → Webhook → Jenkins (EC2)
 - HTTPS with Let's Encrypt
 - Provision infrastructure with Terraform
 - Monitoring with CloudWatch
+
+## Run locally (no AWS needed)
+
+```bash
+git clone https://github.com/aniketr9986/devops-cicd-website.git
+cd devops-cicd-website
+docker build -t devops-website .
+docker run -d -p 8081:80 devops-website
+```
+
+Open http://localhost:8081
+
+## Why these choices
+
+- **Docker:** the same image runs identically on any machine, and each build is tagged so an older version can be started again if a release breaks.
+- **Nginx reverse proxy:** keeps the app container off port 80 and is the place to add HTTPS or more apps later.
+- **Jenkinsfile (pipeline as code):** the pipeline is versioned in Git together with the application.
+- **Health check stage:** a broken deployment fails the build instead of silently going live.
+
+## Security notes
+
+- SSH (port 22) is restricted to my IP.
+- The Jenkins dashboard is protected by an admin login.
+- No keys, tokens or passwords are stored in the repository.
+
+## What I learned
+
+- How a CI/CD flow connects source control, build, containers and deployment end to end.
+- Writing a declarative Jenkins pipeline and debugging build failures from the console output.
+- Running and troubleshooting Docker, Nginx and Jenkins on a Linux server.
